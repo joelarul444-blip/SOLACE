@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solace – keep your good moments</title>
+<style>
+:root{--bg1:#fff4e6;--bg2:#ffe3ec;--bg3:#e6e9ff;--ink:#3b2f4a;--soft:#7a6b8a;--card:rgba(255,255,255,.75);--line:rgba(120,90,160,.18);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1d1633;--bg2:#2a1740;--bg3:#12213f;--ink:#f3ecff;--soft:#b3a5cc;--card:rgba(40,30,70,.78);--line:rgba(200,170,255,.2);color-scheme:dark}}
+:root[data-theme="dark"]{--bg1:#1d1633;--bg2:#2a1740;--bg3:#12213f;--ink:#f3ecff;--soft:#b3a5cc;--card:rgba(40,30,70,.78);--line:rgba(200,170,255,.2);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));background-size:300% 300%;animation:bg 24s ease infinite;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;position:relative}
+@keyframes bg{50%{background-position:100% 100%}}
+header{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;text-align:center;padding:18px 16px 0;z-index:5;pointer-events:none}
+h1{margin:0;font-size:clamp(22px,5vw,34px);letter-spacing:-.5px}
+header p{margin:4px 0 0;color:var(--soft);font-size:14px}
+#stage{position:absolute;inset:0}
+.orb{position:absolute;left:0;top:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;color:#fff;
+box-shadow:inset -6px -8px 18px rgba(0,0,0,.12),inset 6px 6px 16px rgba(255,255,255,.55),0 10px 30px var(--glow);
+background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.85),var(--c) 55%);will-change:transform;transition:filter .2s}
+.orb:hover{filter:brightness(1.1) saturate(1.2)}
+.orb span{pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.2)}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:2;pointer-events:none}
+.empty .big{font-size:64px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.empty p{max-width:320px;color:var(--soft);line-height:1.5}
+.bar{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);display:flex;gap:10px;justify-content:center;padding:14px;z-index:5;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);backdrop-filter:blur(12px);color:var(--ink);padding:12px 20px;border-radius:999px;font-size:15px;cursor:pointer;font-weight:600;transition:transform .15s}
+.btn:hover{transform:translateY(-2px) scale(1.03)}
+.btn.main{background:linear-gradient(135deg,#ff8fab,#ffb86b);color:#fff;border:0}
+#count{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:6;font-size:13px;color:var(--soft)}
+.modal{position:fixed;inset:0;background:rgba(30,20,50,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:20;backdrop-filter:blur(4px)}
+.modal.on{display:flex}
+.card{background:var(--card);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:26px;padding:24px;width:100%;max-width:420px;max-height:90%;overflow:auto;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.card h2{margin:0 0 4px;font-size:22px}
+.card .date{color:var(--soft);font-size:13px;margin-bottom:12px}
+.card .txt{white-space:pre-wrap;line-height:1.6}
+input,textarea{width:100%;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:12px;font:inherit;margin:6px 0}
+textarea{min-height:100px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.emo{font-size:22px;border:2px solid transparent;border-radius:12px;background:transparent;cursor:pointer;padding:4px 8px}
+.emo.sel,.sw.sel{border-color:var(--ink)}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.spark{position:fixed;pointer-events:none;font-size:18px;z-index:30;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+</style>
+</head>
+<body>
+<header><h1>✨ Solace</h1><p>Every good moment you keep becomes a little light.</p></header>
+<div id="count"></div>
+<div id="stage"></div>
+<div class="empty" id="empty"><div class="big">🫧</div><p>Your jar is empty for now. Add one small good thing – a laugh, a kind word, a tasty meal. Small counts.</p></div>
+<div class="bar">
+<button class="btn main" id="add">＋ Add a good moment</button>
+<button class="btn" id="rand">🎲 Surprise me</button>
+<button class="btn" id="theme">🌓</button>
+</div>
+<div class="modal" id="view"><div class="card" id="vcard"></div></div>
+<div class="modal" id="form"><div class="card">
+<h2>What felt good?</h2>
+<input id="t" placeholder="Give it a title" maxlength="60">
+<textarea id="d" placeholder="What happened? Who was there? How did it feel?"></textarea>
+<div class="row" id="prompts"></div>
+<div class="row" id="emos"></div>
+<div class="row" id="sws"></div>
+<div class="acts"><button class="btn" id="cancel">Cancel</button><button class="btn main" id="save">Release it ✨</button></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const EM=["😊","🥰","😂","🌈","🎉","🍕","🌸","🏆","🎶","🫶"];
+const COL=["#ff8fab","#ffb86b","#7ed6a8","#7db7ff","#b58cff","#ffd93d"];
+const PROMPTS=["A small win today","Someone made me laugh","A kind thing someone did","Something delicious","A place I loved","I was proud of myself"];
+let mem=[],orbs=[],selE=EM[0],selC=COL[0],mouse={x:-999,y:-999};
+try{mem=JSON.parse(localStorage.getItem("glowjar")||"[]")}catch(e){mem=[]}
+function persist(){try{localStorage.setItem("glowjar",JSON.stringify(mem))}catch(e){}}
+try{const th=localStorage.getItem("glowtheme");if(th)document.documentElement.dataset.theme=th}catch(e){}
+$("theme").onclick=()=>{const dark=getComputedStyle(document.documentElement).colorScheme==="dark"||document.documentElement.dataset.theme==="dark";const n=dark?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("glowtheme",n)}catch(e){}};
+function build(){
+  $("stage").innerHTML="";orbs=[];
+  const W=innerWidth,H=innerHeight;
+  mem.forEach(m=>{
+    const s=70+Math.min(40,(m.text||"").length/6);
+    const el=document.createElement("button");el.className="orb";
+    el.style.cssText=`width:${s}px;height:${s}px;--c:${m.color};--glow:${m.color}99;font-size:${s/2.2}px`;
+    el.innerHTML=`<span>${m.emoji}</span>`;el.setAttribute("aria-label",m.title);
+    el.onclick=e=>{burst(e.clientX,e.clientY);show(m)};
+    $("stage").appendChild(el);
+    orbs.push({el,m,s,x:Math.random()*(W-s),y:120+Math.random()*(H-s-240),vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5,ph:Math.random()*6});
+  });
+  $("empty").style.display=mem.length?"none":"flex";
+  $("count").textContent=mem.length?`${mem.length} good ${mem.length==1?"moment":"moments"} 💛`:"";
+}
+function tick(t){
+  const W=innerWidth,H=innerHeight;
+  orbs.forEach(o=>{
+    o.x+=o.vx;o.y+=o.vy+Math.sin(t/900+o.ph)*.25;
+    const cx=o.x+o.s/2,cy=o.y+o.s/2,dx=cx-mouse.x,dy=cy-mouse.y,d=Math.hypot(dx,dy);
+    if(d<140){o.vx+=dx/d*.08;o.vy+=dy/d*.08}
+    o.vx*=.995;o.vy*=.995;
+    const sp=Math.hypot(o.vx,o.vy);if(sp<.15){o.vx+=(Math.random()-.5)*.04;o.vy+=(Math.random()-.5)*.04}
+    if(o.x<0){o.x=0;o.vx=Math.abs(o.vx)}if(o.x>W-o.s){o.x=W-o.s;o.vx=-Math.abs(o.vx)}
+    if(o.y<90){o.y=90;o.vy=Math.abs(o.vy)}if(o.y>H-o.s-90){o.y=H-o.s-90;o.vy=-Math.abs(o.vy)}
+    o.el.style.transform=`translate(${o.x}px,${o.y}px)`;
+  });
+  requestAnimationFrame(tick);
+}
+addEventListener("pointermove",e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+addEventListener("pointerleave",()=>{mouse.x=mouse.y=-999});
+addEventListener("resize",build);
+function burst(x,y){
+  for(let i=0;i<10;i++){const s=document.createElement("div");s.className="spark";s.textContent=["✨","💛","⭐","🌟"][i%4];
+  s.style.left=x+"px";s.style.top=y+"px";const a=Math.random()*6.28,r=50+Math.random()*70;
+  s.style.setProperty("--dx",Math.cos(a)*r+"px");s.style.setProperty("--dy",Math.sin(a)*r+"px");
+  document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}
+}
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function show(m){
+  const dt=new Date(m.date).toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"});
+  $("vcard").innerHTML=`<div style="font-size:44px">${m.emoji}</div><h2>${esc(m.title)}</h2><div class="date">${dt}</div><div class="txt">${esc(m.text||"")}</div>
+  <div class="acts"><button class="btn" id="del">Delete</button><button class="btn main" id="close">Close</button></div>`;
+  $("view").classList.add("on");
+  $("close").onclick=()=>$("view").classList.remove("on");
+  $("del").onclick=()=>{if(confirm("Remove this moment?")){mem=mem.filter(x=>x.id!==m.id);persist();build();$("view").classList.remove("on")}};
+}
+$("view").onclick=e=>{if(e.target===$("view"))$("view").classList.remove("on")};
+$("rand").onclick=()=>{if(!mem.length){$("add").click();return}const m=mem[Math.floor(Math.random()*mem.length)];burst(innerWidth/2,innerHeight/2);show(m)};
+function pick(box,list,cls,fn,sel){box.innerHTML="";list.forEach(v=>{const b=document.createElement("button");b.className=cls+(v===sel?" sel":"");
+ if(cls==="emo")b.textContent=v;else b.style.background=v;b.onclick=()=>{fn(v);pick(box,list,cls,fn,v)};box.appendChild(b)})}
+$("add").onclick=()=>{
+  $("t").value="";$("d").value="";
+  pick($("emos"),EM,"emo",v=>selE=v,selE);pick($("sws"),COL,"sw",v=>selC=v,selC);
+  $("prompts").innerHTML="";PROMPTS.forEach(p=>{const c=document.createElement("button");c.className="chip";c.textContent=p;c.onclick=()=>{$("t").value=p;$("d").focus()};$("prompts").appendChild(c)});
+  $("form").classList.add("on");$("t").focus();
+};
+$("cancel").onclick=()=>$("form").classList.remove("on");
+$("save").onclick=()=>{
+  const title=$("t").value.trim();if(!title){$("t").focus();return}
+  mem.push({id:Date.now(),title,text:$("d").value.trim(),emoji:selE,color:selC,date:new Date().toISOString()});
+  persist();$("form").classList.remove("on");build();burst(innerWidth/2,innerHeight/2);
+};
+build();requestAnimationFrame(tick);
+</script>
+</body>
+</html>

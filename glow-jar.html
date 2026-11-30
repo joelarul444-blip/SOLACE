@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solace – keep your good moments</title>
+<style>
+:root{--bg1:#fff4e6;--bg2:#ffe3ec;--bg3:#e6e9ff;--ink:#3b2f4a;--soft:#7a6b8a;--card:rgba(255,255,255,.8);--line:rgba(120,90,160,.2);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1d1633;--bg2:#2a1740;--bg3:#12213f;--ink:#f3ecff;--soft:#b3a5cc;--card:rgba(40,30,70,.82);--line:rgba(200,170,255,.2);color-scheme:dark}}
+:root[data-theme="dark"],body.night{--bg1:#1d1633;--bg2:#2a1740;--bg3:#12213f;--ink:#f3ecff;--soft:#b3a5cc;--card:rgba(40,30,70,.82);--line:rgba(200,170,255,.2)}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));background-size:300% 300%;animation:bg 24s ease infinite;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;position:relative;transition:background .6s}
+@keyframes bg{50%{background-position:100% 100%}}
+#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+header{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;text-align:center;padding:14px 0 0;z-index:5;pointer-events:none}
+h1{margin:0;font-size:clamp(22px,5vw,32px);letter-spacing:-.5px}
+header p{margin:2px 0 0;color:var(--soft);font-size:13px}
+h2{margin:0 0 6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 2px;justify-content:safe center;pointer-events:auto;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.chip.sel{background:var(--ink);color:var(--bg1)}
+#tools{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:6;display:flex;gap:6px;align-items:center}
+#count{font-size:12px;color:var(--soft)}
+.ib{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:15px}
+.view{position:absolute;inset:0;display:none;z-index:1}
+.view.on{display:block}
+.panel{overflow-y:auto;padding:130px 16px 170px}
+.wrap{max-width:560px;margin:auto}
+#stage{position:absolute;inset:0}
+#v-galaxy{background:radial-gradient(ellipse at center,rgba(45,28,100,.7),rgba(5,4,20,.9))}
+#gal{position:absolute;inset:0;cursor:pointer}
+.hint{position:absolute;bottom:140px;width:100%;text-align:center;color:#cbbcff;font-size:13px;pointer-events:none}
+.orb{position:absolute;left:0;top:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;color:#fff;box-shadow:inset -6px -8px 18px rgba(0,0,0,.12),inset 6px 6px 16px rgba(255,255,255,.55),0 10px 30px var(--glow);background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.85),var(--c) 55%);will-change:transform}
+.orb:hover{filter:brightness(1.1) saturate(1.2)}
+.orb span{pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.2)}
+.empty{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:none}
+.empty .big{font-size:60px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.muted,.empty p{color:var(--soft);line-height:1.5}
+.empty p{max-width:320px}
+.btn{border:1px solid var(--line);background:var(--card);backdrop-filter:blur(12px);color:var(--ink);padding:11px 18px;border-radius:999px;font-size:15px;cursor:pointer;font-weight:600}
+.btn.main{background:linear-gradient(135deg,#ff8fab,#ffb86b);color:#fff;border:0}
+#add,#rand{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);z-index:7}
+#add{right:14px}#rand{left:14px}
+#nav{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);display:flex;gap:6px;overflow-x:auto;padding:10px 10px 12px;z-index:8;scrollbar-width:none}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(12px);color:var(--ink);padding:9px 14px;border-radius:999px;font-size:13px;cursor:pointer;font-weight:600}
+.tab.on{background:var(--ink);color:var(--bg1)}
+.mc{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:16px;padding:12px;margin:8px 0;cursor:pointer}
+.mc>span{font-size:26px}.mc small{display:block;color:var(--soft);margin-top:2px}
+.yr{margin:16px 0 0;color:var(--soft);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.stat b{display:block;font-size:28px}.stat small{color:var(--soft)}
+.mo{margin:18px 0 4px;font-weight:700}
+.jar{height:230px;max-width:260px;margin:16px auto;border:3px solid var(--line);border-radius:28px 28px 60px 60px;background:var(--card);padding:10px;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;overflow:hidden;cursor:pointer}
+.jar:active{animation:shake .4s}
+@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.jar i{width:22px;height:22px;border-radius:7px;margin:3px}
+.modal{position:fixed;inset:0;background:rgba(30,20,50,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:20;backdrop-filter:blur(4px)}
+.modal.on{display:flex}
+.card{background:var(--card);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:26px;padding:24px;width:100%;max-width:420px;max-height:90%;overflow:auto;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.date{color:var(--soft);font-size:13px;margin-bottom:12px}
+.txt{white-space:pre-wrap;line-height:1.6}
+input:not([type=checkbox]),textarea,select{width:100%;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:12px;font:inherit;margin:6px 0}
+select option{color:#222}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.chk{display:block;margin:8px 0;font-size:14px}
+.emo{font-size:22px;border:2px solid transparent;border-radius:12px;background:transparent;cursor:pointer;padding:4px 8px}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.emo.sel,.sw.sel{border-color:var(--ink)}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.spark{position:fixed;pointer-events:none;font-size:18px;z-index:30;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<header><h1>✨ Solace</h1><p>Every good moment you keep becomes a little light.</p><div class="chips" id="rooms"></div></header>
+<div id="tools"><span id="count"></span><button class="ib" id="bgb" aria-label="Living background">🎨</button><button class="ib" id="theme" aria-label="Light or dark">🌓</button></div>
+<div class="view on" id="v-float"><div id="stage"></div><div class="empty" id="empty"><div class="big">🫧</div><p>Nothing floating yet. Add one small good thing – a laugh, a kind word, a tasty meal. Small counts.</p></div></div>
+<div class="view" id="v-galaxy"><canvas id="gal"></canvas><div class="hint">Your memories are stars. Tap one ✨</div></div>
+<div class="view panel" id="v-vault"></div>
+<div class="view panel" id="v-jar"></div>
+<div class="view panel" id="v-letters"></div>
+<div class="view panel" id="v-journey"></div>
+<div class="view panel" id="v-today"></div>
+<button class="btn" id="rand">🎲</button><button class="btn main" id="add">＋ Add</button>
+<nav id="nav"></nav>
+<div class="modal" id="view"><div class="card" id="vcard"></div></div>
+<div class="modal" id="form"><div class="card">
+<h2>What felt good?</h2>
+<input id="t" placeholder="Give it a title" maxlength="60">
+<textarea id="d" placeholder="What happened? Who was there? How did it feel?"></textarea>
+<div class="row" id="prompts"></div>
+<div class="row"><input type="date" id="dt" style="flex:1"><select id="rm" style="flex:1"></select></div>
+<label class="chk"><input type="checkbox" id="vl"> 🔒 Keep this in my Vault (private)</label>
+<div class="row" id="emos"></div><div class="row" id="sws"></div>
+<div class="acts"><button class="btn" id="cancel">Cancel</button><button class="btn main" id="save">Release it ✨</button></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const L=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const EM=["😊","🥰","😂","🌈","🎉","🍕","🌸","🏆","🎶","🫶"];
+const COL=["#ff8fab","#ffb86b","#7ed6a8","#7db7ff","#b58cff","#ffd93d"];
+const PROMPTS=["A small win today","Someone made me laugh","A kind thing someone did","Something delicious","A place I loved","I was proud of myself"];
+const ROOMS=[["home","🏠","Home"],["friends","👫","Friends"],["wins","🏆","Wins"],["self","🌿","Me"],["trips","✈️","Adventures"]];
+const TABS=[["float","🫧","Float"],["galaxy","🌌","Galaxy"],["vault","🔒","Vault"],["jar","🫙","Jar"],["letters","💌","Letters"],["journey","📈","Journey"],["today","📅","On this day"]];
+const FX=[["auto","Auto"],["petals","Petals"],["fireflies","Fireflies"],["stars","Starry night"],["rain","Rain"],["none","Calm"]];
+let mem=L("glowjar",[]),slips=L("solace_slips",[]),letters=L("solace_letters",[]),pin=L("solace_pin",null),bg=L("solace_bg","auto");
+let room="all",view="float",unlocked=false,selE=EM[0],selC=COL[0],orbs=[],stars=[],mouse={x:-999,y:-999},P=[],pm="";
+try{const th=localStorage.getItem("glowtheme");if(th)document.documentElement.dataset.theme=th}catch(e){}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=d=>new Date(d).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const td=()=>ymd(new Date()),dts=m=>+new Date(m.date),byDate=(a,b)=>dts(a)-dts(b);
+const rof=m=>ROOMS.find(r=>r[0]===(m.room||"self"))||ROOMS[3];
+const visible=()=>mem.filter(m=>!m.vault&&(room==="all"||(m.room||"self")===room));
+const wrap=h=>`<div class="wrap">${h}</div>`;
+const card=m=>`<div class="mc" data-id="${m.id}" style="--c:${m.color}"><span>${m.emoji}</span><div><b>${esc(m.title)}</b><small>${fmt(m.date)} · ${rof(m)[1]} ${rof(m)[2]}</small></div></div>`;
+function todayHits(){const n=new Date();return mem.filter(m=>{const d=new Date(m.date);return !m.vault&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate()&&d.getFullYear()<n.getFullYear()}).sort(byDate)}
+function readyLetters(){return letters.filter(l=>!l.read&&l.open<=td()).length}
+function persist(){S("glowjar",mem)}
+function toast(t){$("count").textContent=t;setTimeout(updateCount,2200)}
+function updateCount(){$("count").textContent=mem.length?`${mem.length} good ${mem.length==1?"moment":"moments"} 💛`:""}
+
+/* modal */
+function closeM(){$("view").classList.remove("on")}
+function modalRaw(h){$("vcard").innerHTML=h;$("view").classList.add("on")}
+function modal(h){modalRaw(h+'<div class="acts"><button class="btn main" onclick="closeM()">Close</button></div>')}
+$("view").onclick=e=>{if(e.target===$("view"))closeM()};
+function show(m){
+  modalRaw(`<div style="font-size:44px">${m.emoji}</div><h2>${esc(m.title)}</h2><div class="date">${fmt(m.date)} · ${rof(m)[1]} ${rof(m)[2]}${m.vault?" · 🔒":""}</div><div class="txt">${esc(m.text||"")}</div><div class="acts"><button class="btn" id="del">Delete</button><button class="btn main" onclick="closeM()">Close</button></div>`);
+  let arm=0;$("del").onclick=function(){if(!arm){arm=1;this.textContent="Tap again to delete";return}mem=mem.filter(x=>x.id!==m.id);persist();closeM();refresh()};
+}
+document.addEventListener("click",e=>{const c=e.target.closest(".mc");if(!c)return;
+  if(c.dataset.l){openLetter(+c.dataset.l);return}
+  const m=mem.find(x=>x.id==c.dataset.id);if(m)show(m)});
+function burst(x,y){for(let i=0;i<10;i++){const s=document.createElement("div");s.className="spark";s.textContent=["✨","💛","⭐","🌟"][i%4];s.style.left=x+"px";s.style.top=y+"px";const a=Math.random()*6.28,r=50+Math.random()*70;s.style.setProperty("--dx",Math.cos(a)*r+"px");s.style.setProperty("--dy",Math.sin(a)*r+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
+
+/* navigation */
+const R={vault:()=>renderVault(),jar:()=>renderJar(),letters:()=>renderLetters(),journey:()=>renderJourney(),today:()=>renderToday()};
+function renderNav(){
+  const dot=k=>(k==="today"&&todayHits().length)||(k==="letters"&&readyLetters())?" •":"";
+  $("nav").innerHTML=TABS.map(t=>`<button class="tab${view===t[0]?" on":""}" data-v="${t[0]}">${t[1]} ${t[2]}${dot(t[0])}</button>`).join("");
+  $("nav").querySelectorAll(".tab").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+}
+function setView(v){
+  view=v;if(v!=="vault")unlocked=false;
+  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));
+  $("rooms").style.visibility=["float","galaxy","journey"].includes(v)?"visible":"hidden";
+  $("add").style.display=$("rand").style.display=["float","galaxy","journey","today","vault"].includes(v)?"":"none";
+  fxTheme();renderNav();if(R[v])R[v]();
+}
+function refresh(){build();if(R[view])R[view]();renderNav()}
+function renderRooms(){
+  $("rooms").innerHTML=[["all","✨","All"],...ROOMS].map(r=>`<button class="chip${room===r[0]?" sel":""}" data-r="${r[0]}">${r[1]} ${r[2]}</button>`).join("");
+  $("rooms").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{room=b.dataset.r;renderRooms();refresh()});
+}
+
+/* Floating Memory Gallery */
+function build(){
+  $("stage").innerHTML="";orbs=[];const W=innerWidth,H=innerHeight,v=visible();
+  v.forEach(m=>{
+    const s=70+Math.min(40,(m.text||"").length/6),el=document.createElement("button");el.className="orb";
+    el.style.cssText=`width:${s}px;height:${s}px;--c:${m.color};--glow:${m.color}99;font-size:${s/2.2}px`;
+    el.innerHTML=`<span>${m.emoji}</span>`;el.setAttribute("aria-label",m.title);
+    el.onclick=e=>{burst(e.clientX,e.clientY);show(m)};$("stage").appendChild(el);
+    orbs.push({el,s,x:Math.random()*(W-s),y:140+Math.random()*Math.max(10,H-s-300),vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5,ph:Math.random()*6});
+  });
+  $("empty").style.display=v.length?"none":"flex";updateCount();
+}
+function orbMove(t){
+  const W=innerWidth,H=innerHeight;
+  orbs.forEach(o=>{
+    o.x+=o.vx;o.y+=o.vy+Math.sin(t/900+o.ph)*.25;
+    const dx=o.x+o.s/2-mouse.x,dy=o.y+o.s/2-mouse.y,d=Math.hypot(dx,dy);
+    if(d<140){o.vx+=dx/d*.08;o.vy+=dy/d*.08}
+    o.vx*=.995;o.vy*=.995;if(Math.hypot(o.vx,o.vy)<.15){o.vx+=(Math.random()-.5)*.04;o.vy+=(Math.random()-.5)*.04}
+    if(o.x<0){o.x=0;o.vx=Math.abs(o.vx)}if(o.x>W-o.s){o.x=W-o.s;o.vx=-Math.abs(o.vx)}
+    if(o.y<130){o.y=130;o.vy=Math.abs(o.vy)}if(o.y>H-o.s-120){o.y=H-o.s-120;o.vy=-Math.abs(o.vy)}
+    o.el.style.transform=`translate(${o.x}px,${o.y}px)`;
+  });
+}
+addEventListener("pointermove",e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+addEventListener("resize",build);
+
+/* Memory Galaxy */
+function galaxy(t){
+  const c=$("gal"),W=innerWidth,H=innerHeight;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+  const x=c.getContext("2d");x.clearRect(0,0,W,H);
+  const v=visible().sort(byDate),rot=t/45000;stars=[];
+  v.forEach(m=>{const k=m.id%99991,h=(k*9301%233280)/233280,h2=(k*7919%1000)/1000,r=Math.min(W,H)*(.12+.33*h),a=h2*6.28+rot*(1.4-h);stars.push({m,px:W/2+Math.cos(a)*r*1.3,py:H/2+Math.sin(a)*r*.85})});
+  const by={};stars.forEach(s=>(by[s.m.room||"self"]=by[s.m.room||"self"]||[]).push(s));
+  x.strokeStyle="rgba(255,255,255,.2)";x.lineWidth=1;
+  Object.values(by).forEach(a=>{x.beginPath();a.forEach((s,i)=>i?x.lineTo(s.px,s.py):x.moveTo(s.px,s.py));x.stroke()});
+  stars.forEach(s=>{const g=x.createRadialGradient(s.px,s.py,0,s.px,s.py,24);g.addColorStop(0,s.m.color);g.addColorStop(1,"transparent");x.fillStyle=g;x.fillRect(s.px-24,s.py-24,48,48);x.fillStyle="#fff";x.beginPath();x.arc(s.px,s.py,3.2,0,6.28);x.fill()});
+}
+$("gal").onclick=e=>{const s=stars.find(s=>Math.hypot(s.px-e.clientX,s.py-e.clientY)<24);if(s){burst(e.clientX,e.clientY);show(s.m)}};
+
+/* Living Backgrounds */
+function fxMode(){if(bg!=="auto")return bg;const h=new Date().getHours();return h>=6&&h<17?"petals":h>=17&&h<20?"fireflies":"stars"}
+function fxTheme(){const m=fxMode();document.body.classList.toggle("night",view==="galaxy"||m==="stars"||m==="fireflies")}
+function fx(t){
+  const c=$("fx"),W=innerWidth,H=innerHeight;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+  const x=c.getContext("2d"),m=fxMode();
+  if(m!==pm){pm=m;P=[];const n=m==="none"?0:m==="rain"?80:45;for(let i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*.8+.3,a:Math.random()*6.28,r:Math.random()*2.5+1.5});fxTheme()}
+  x.clearRect(0,0,W,H);
+  P.forEach(p=>{
+    if(m==="petals"){p.y+=p.s*.7;p.x+=Math.sin(t/1400+p.a)*.5;x.fillStyle="rgba(255,143,171,.6)";x.beginPath();x.ellipse(p.x,p.y,p.r*2,p.r,p.a+t/2000,0,6.28);x.fill()}
+    else if(m==="fireflies"){p.x+=Math.cos(t/2200+p.a)*.35;p.y+=Math.sin(t/1900+p.a)*.35;x.shadowBlur=14;x.shadowColor="#ffd93d";x.fillStyle=`rgba(255,217,61,${.4+.6*Math.abs(Math.sin(t/900+p.a))})`;x.beginPath();x.arc(p.x,p.y,p.r,0,6.28);x.fill();x.shadowBlur=0}
+    else if(m==="stars"){x.fillStyle=`rgba(255,235,170,${.3+.7*Math.abs(Math.sin(t/1200+p.a))})`;x.beginPath();x.arc(p.x,p.y,p.r*.6,0,6.28);x.fill()}
+    else if(m==="rain"){p.y+=p.s*9;p.x-=1;x.strokeStyle="rgba(110,150,255,.45)";x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x+2,p.y-12);x.stroke()}
+    if(p.y>H+10){p.y=-10;p.x=Math.random()*W}if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+  });
+}
+$("bgb").onclick=()=>{const i=(FX.findIndex(f=>f[0]===bg)+1)%FX.length;bg=FX[i][0];S("solace_bg",bg);fxTheme();toast("Background: "+FX[i][1])};
+$("theme").onclick=()=>{const dark=getComputedStyle(document.documentElement).colorScheme==="dark";const n=dark?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("glowtheme",n)}catch(e){}};
+
+/* Memory Vault */
+function renderVault(){
+  let h="<h2>🔒 Memory Vault</h2><p class='muted'>A private corner for moments that are just yours. This is a light PIN lock on this device, not encryption.</p>";
+  if(!pin)h+=`<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="Choose a 4-digit PIN"><div class="acts"><button class="btn main" id="setpin">Set PIN</button></div><p class="muted" id="perr"></p>`;
+  else if(!unlocked)h+=`<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="Enter your PIN"><div class="acts"><button class="btn main" id="unlock">Unlock</button></div><p class="muted" id="perr"></p>`;
+  else{const v=mem.filter(m=>m.vault).sort(byDate).reverse();h+=(v.length?v.map(card).join(""):"<p class='muted'>Nothing here yet. When you add a moment, switch on “Keep this in my Vault”.</p>")+`<div class="acts"><button class="btn" id="lock">Lock</button></div>`}
+  $("v-vault").innerHTML=wrap(h);
+  const b=id=>$(id);
+  if(b("setpin"))b("setpin").onclick=()=>{const v=$("pin").value;if(!/^\d{4}$/.test(v)){$("perr").textContent="Please use exactly 4 digits.";return}pin=v;S("solace_pin",pin);unlocked=true;renderVault()};
+  if(b("unlock"))b("unlock").onclick=()=>{if($("pin").value===pin){unlocked=true;renderVault()}else $("perr").textContent="That PIN doesn’t match."};
+  if(b("lock"))b("lock").onclick=()=>{unlocked=false;renderVault()};
+}
+
+/* On This Day */
+function renderToday(){
+  const hits=todayHits(),y=new Date().getFullYear();
+  $("v-today").innerHTML=wrap("<h2>📅 On this day</h2>"+(hits.length?hits.map(m=>{const k=y-new Date(m.date).getFullYear();return `<p class="yr">${k} year${k>1?"s":""} ago</p>`+card(m)}).join(""):"<p class='muted'>Nothing from this day yet. Add a moment with an earlier date and it will find its way back to you every year.</p>"));
+}
+
+/* Happiness Jar */
+function renderJar(){
+  $("v-jar").innerHTML=wrap(`<h2>🫙 Happiness Jar</h2><p class="muted">Drop in tiny good things: a compliment, a song, good chai. Pull one out when you need a smile.</p><div class="row"><input id="slip" maxlength="80" placeholder="One tiny good thing…" style="flex:1"><button class="btn main" id="drop">Drop in</button></div><div class="jar" id="jar">${slips.slice(-90).map(s=>`<i style="background:${s.c};transform:rotate(${s.r}deg)"></i>`).join("")}</div><div class="acts" style="justify-content:center"><button class="btn main" id="pull">✨ Pull a slip (${slips.length})</button></div>`);
+  $("drop").onclick=()=>{const t=$("slip").value.trim();if(!t){$("slip").focus();return}slips.push({id:Date.now(),t,c:COL[Math.floor(Math.random()*COL.length)],r:Math.random()*60-30});S("solace_slips",slips);burst(innerWidth/2,300);renderJar()};
+  $("pull").onclick=()=>{if(!slips.length){modal("<h2>The jar is empty</h2><p class='muted'>Drop in a tiny good thing first.</p>");return}const s=slips[Math.floor(Math.random()*slips.length)];burst(innerWidth/2,innerHeight/2);modal(`<div style="font-size:44px">🍀</div><h2>${esc(s.t)}</h2>`)};
+}
+
+/* Letters to Future Me */
+function renderLetters(){
+  const t=td();
+  $("v-letters").innerHTML=wrap(`<h2>💌 Letters to Future Me</h2><p class="muted">Write to the person you’ll be later. It stays sealed until the day you choose.</p><textarea id="lt" placeholder="Dear future me…"></textarea><div class="row"><input type="date" id="ld" min="${addDays(1)}" value="${addDays(30)}" style="flex:1"><button class="chip" data-d="30">1 mo</button><button class="chip" data-d="180">6 mo</button><button class="chip" data-d="365">1 yr</button></div><div class="acts"><button class="btn main" id="seal">Seal it 💌</button></div>`+letters.slice().reverse().map(l=>{const due=l.open<=t;return `<div class="mc" data-l="${l.id}" style="--c:${l.read?"#7db7ff":due?"#7ed6a8":"#b58cff"}"><span>${l.read?"📖":due?"💌":"🔒"}</span><div><b>${l.read?"Opened":due?"Ready to open!":"Sealed"}</b><small>Written ${fmt(l.created)} · opens ${fmt(l.open+"T12:00:00")}</small></div></div>`}).join(""));
+  $("v-letters").querySelectorAll(".chip").forEach(b=>b.onclick=()=>$("ld").value=addDays(+b.dataset.d));
+  $("seal").onclick=()=>{const text=$("lt").value.trim();if(!text){$("lt").focus();return}let open=$("ld").value||addDays(30);if(open<=td())open=addDays(1);letters.push({id:Date.now(),text,created:new Date().toISOString(),open});S("solace_letters",letters);burst(innerWidth/2,innerHeight/2);refresh()};
+}
+function openLetter(id){
+  const l=letters.find(x=>x.id===id);if(!l)return;
+  if(l.open>td()){const d=Math.ceil((new Date(l.open+"T12:00:00")-Date.now())/864e5);modal(`<div style="font-size:44px">🔒</div><h2>Still sealed</h2><p class="muted">It opens in ${d} day${d>1?"s":""}. Future you will be glad you waited.</p>`);return}
+  if(!l.read){l.read=true;S("solace_letters",letters)}
+  modal(`<div style="font-size:44px">💌</div><h2>A letter from past you</h2><div class="date">Written ${fmt(l.created)}</div><div class="txt">${esc(l.text)}</div>`);refresh();
+}
+
+/* Look How Far I’ve Come */
+function renderJourney(){
+  if(!mem.length){$("v-journey").innerHTML=wrap("<h2>📈 Look how far I’ve come</h2><p class='muted'>Your journey starts with your first good moment. Add one and watch it grow.</p>");return}
+  const first=Math.min(...mem.map(dts)),days=Math.max(1,Math.floor((Date.now()-first)/864e5)),n=new Date();
+  const mo=mem.filter(m=>{const d=new Date(m.date);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}).length;
+  let last="",tl="";
+  visible().sort(byDate).reverse().forEach(m=>{const lb=new Date(m.date).toLocaleDateString(undefined,{month:"long",year:"numeric"});if(lb!==last){tl+=`<div class="mo">${lb}</div>`;last=lb}tl+=card(m)});
+  $("v-journey").innerHTML=wrap(`<h2>📈 Look how far I’ve come</h2><p class="muted">${mem.length} good ${mem.length==1?"moment":"moments"} that really happened. That’s proof, not luck.</p><div class="grid"><div class="stat"><b>${mem.length}</b><small>moments kept</small></div><div class="stat"><b>${days}</b><small>days of collecting</small></div><div class="stat"><b>${mo}</b><small>this month</small></div><div class="stat"><b>${slips.length}</b><small>jar slips</small></div></div>${tl}`);
+}
+
+/* Add a moment (with Memory Rooms + Vault) */
+$("rm").innerHTML=ROOMS.map(r=>`<option value="${r[0]}">${r[1]} ${r[2]}</option>`).join("");
+function pick(box,list,cls,fn,sel){box.innerHTML="";list.forEach(v=>{const b=document.createElement("button");b.className=cls+(v===sel?" sel":"");if(cls==="emo")b.textContent=v;else b.style.background=v;b.onclick=()=>{fn(v);pick(box,list,cls,fn,v)};box.appendChild(b)})}
+$("add").onclick=()=>{
+  $("t").value="";$("d").value="";$("dt").value=td();$("dt").max=td();$("vl").checked=false;$("rm").value=room==="all"?"self":room;
+  pick($("emos"),EM,"emo",v=>selE=v,selE);pick($("sws"),COL,"sw",v=>selC=v,selC);
+  $("prompts").innerHTML="";PROMPTS.forEach(p=>{const c=document.createElement("button");c.className="chip";c.textContent=p;c.onclick=()=>{$("t").value=p;$("d").focus()};$("prompts").appendChild(c)});
+  $("form").classList.add("on");$("t").focus();
+};
+$("cancel").onclick=()=>$("form").classList.remove("on");
+$("save").onclick=()=>{
+  const title=$("t").value.trim();if(!title){$("t").focus();return}
+  const vault=$("vl").checked;
+  mem.push({id:Date.now(),title,text:$("d").value.trim(),emoji:selE,color:selC,date:($("dt").value||td())+"T12:00:00",room:$("rm").value,vault});
+  persist();$("form").classList.remove("on");refresh();burst(innerWidth/2,innerHeight/2);
+  if(vault)toast("Tucked safely into your Vault 🔒");
+};
+$("rand").onclick=()=>{const v=visible();if(!v.length){$("add").click();return}burst(innerWidth/2,innerHeight/2);show(v[Math.floor(Math.random()*v.length)])};
+
+function tick(t){if(view==="float")orbMove(t);if(view==="galaxy")galaxy(t);fx(t);requestAnimationFrame(tick)}
+renderRooms();build();setView("float");requestAnimationFrame(tick);
+</script>
+</body>
+</html>
