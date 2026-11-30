@@ -103,7 +103,7 @@ header {
   top: 0;
   left: 0;
   right: 0;
-  padding: calc(env(safe-area-inset-top, 0px) + 20px) 24px 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 24px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -130,29 +130,126 @@ header {
 
 h1 {
   font-family: var(--font-serif);
-  font-size: clamp(23px, 4.2vw, 32px);
+  font-size: clamp(22px, 4vw, 30px);
   font-weight: 500;
   letter-spacing: -0.3px;
   color: var(--ink);
 }
 
 .tagline {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--ink-muted);
-  margin-top: 3px;
+  margin-top: 2px;
   font-weight: 500;
   letter-spacing: 0.15px;
   text-align: center;
 }
 
-/* Top Right Utility Bar */
-.top-hud {
-  position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 18px);
-  right: 20px;
+/* Echo / On This Day Banner */
+.echo-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 6px 14px;
+  margin-top: 8px;
+  max-width: 90vw;
+  box-shadow: 0 8px 24px var(--accent-soft);
+  pointer-events: auto;
+  cursor: pointer;
+  animation: slide-down 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.echo-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--accent);
+}
+
+.echo-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+
+.echo-close {
+  background: transparent;
+  border: 0;
+  color: var(--ink-muted);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.echo-close:hover { color: var(--ink); }
+
+/* North Star Floating Anchor Pill */
+.north-star-bar {
   display: flex;
   align-items: center;
   gap: 8px;
+  background: rgba(226, 177, 112, 0.12);
+  border: 1px solid var(--accent);
+  padding: 4px 14px;
+  border-radius: 999px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 16px var(--accent-soft);
+}
+
+.north-star-bar:hover {
+  background: rgba(226, 177, 112, 0.22);
+  transform: translateY(-1px);
+}
+
+.north-star-icon {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+}
+
+.north-star-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--accent);
+}
+
+.north-star-title {
+  font-weight: 600;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Top Right Utility Bar */
+.top-hud {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   z-index: 15;
 }
 
@@ -162,8 +259,8 @@ h1 {
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--surface-border);
   color: var(--ink-secondary);
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -174,8 +271,8 @@ h1 {
 }
 
 .hud-btn svg {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   stroke-width: 1.8;
 }
 
@@ -194,7 +291,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 14px;
+  margin-top: 10px;
   overflow-x: auto;
   max-width: 95vw;
   padding: 4px;
@@ -209,9 +306,9 @@ h1 {
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--surface-border);
   color: var(--ink-secondary);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
-  padding: 6px 14px;
+  padding: 5px 13px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -261,7 +358,7 @@ main {
   overflow: hidden;
 }
 
-/* Professional Luminous Memory Orb */
+/* Luminous Memory Orb */
 .memory-orb {
   position: absolute;
   border-radius: 50%;
@@ -281,6 +378,11 @@ main {
   align-items: center;
   justify-content: center;
   padding: 12px;
+}
+
+.memory-orb.is-north-star {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 35px var(--accent-glow), inset 0 0 20px rgba(255, 255, 255, 0.8);
 }
 
 @keyframes orb-appear {
@@ -352,8 +454,8 @@ main {
 }
 
 .empty-graphic {
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   border: 1px dashed var(--accent);
   display: flex;
@@ -361,12 +463,12 @@ main {
   justify-content: center;
   color: var(--accent);
   animation: pulse-ring 4s ease-in-out infinite;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .empty-graphic svg {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
 }
 
 @keyframes pulse-ring {
@@ -376,14 +478,14 @@ main {
 
 .empty-title {
   font-family: var(--font-serif);
-  font-size: 25px;
+  font-size: 24px;
   font-weight: 500;
   color: var(--ink);
 }
 
 .empty-desc {
-  max-width: 390px;
-  font-size: 14px;
+  max-width: 380px;
+  font-size: 13.5px;
   color: var(--ink-muted);
   line-height: 1.6;
   margin-top: 8px;
@@ -722,7 +824,7 @@ main {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(6, 8, 14, 0.7);
+  background: rgba(6, 8, 14, 0.72);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   display: none;
@@ -767,7 +869,7 @@ main {
   margin-bottom: 6px;
 }
 
-/* Form Controls & Organized Modal Layout */
+/* Organized Modal Layout */
 .form-section {
   margin-bottom: 14px;
 }
@@ -861,6 +963,47 @@ main {
   color: var(--ink-muted);
 }
 
+/* Form Input with Dictation Button */
+.input-with-action {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-with-action input, .input-with-action textarea {
+  padding-right: 42px !important;
+}
+
+.field-action-btn {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: 0;
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.field-action-btn:hover {
+  color: var(--accent);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.field-action-btn.listening {
+  color: #ff8fab;
+  animation: mic-pulse 1.2s infinite;
+}
+
+@keyframes mic-pulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px #ff8fab); }
+  50% { transform: scale(1.2); filter: drop-shadow(0 0 14px #ff8fab); }
+}
+
 input[type="text"], input[type="password"], input[type="date"], textarea, select {
   width: 100%;
   background: rgba(255, 255, 255, 0.04);
@@ -923,6 +1066,12 @@ textarea {
   transform: translateY(-1px);
 }
 
+.prompt-pill.active {
+  background: var(--ink);
+  color: var(--bg-deep);
+  border-color: transparent;
+}
+
 /* Color Dots */
 .color-swatches {
   display: flex;
@@ -957,12 +1106,13 @@ textarea {
   color: var(--ink-secondary);
   padding: 10px 18px;
   border-radius: 999px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.btn-secondary:hover { color: var(--ink); border-color: var(--surface-border-hover); }
+.btn-secondary:hover { color: var(--ink); border-color: var(--surface-border-hover); background: rgba(255,255,255,0.04); }
 
 .btn-primary {
   background: var(--ink);
@@ -977,6 +1127,55 @@ textarea {
 }
 
 .btn-primary:hover { transform: translateY(-1px); }
+
+/* Somatic Box Breathing Anchor Sphere */
+.breathing-circle-wrapper {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin: 24px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.breathing-sphere {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.3) 0%, rgba(226, 177, 112, 0.35) 60%, rgba(226, 177, 112, 0.1) 100%);
+  border: 2px solid var(--accent);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 0 35px var(--accent-glow), inset 0 0 25px rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.breathing-sphere.expand {
+  transform: scale(1.42);
+}
+
+.breathing-sphere.contract {
+  transform: scale(0.92);
+}
+
+#breathe-guide-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.5px;
+}
+
+#breathe-timer {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--accent);
+  margin-top: 2px;
+}
 
 /* Stardust Glow Particles */
 .solace-spark {
@@ -1024,6 +1223,130 @@ textarea {
   opacity: 1;
 }
 
+/* Daily Insight Container (Quote of the Day) */
+.daily-insight-container {
+  position: absolute;
+  top: 132px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(580px, 92vw);
+  background: var(--surface);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid var(--surface-border);
+  border-radius: 20px;
+  padding: 14px 18px;
+  z-index: 12;
+  box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.45), 0 0 16px var(--accent-soft);
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: auto;
+}
+
+.daily-insight-container:hover {
+  border-color: var(--surface-border-hover);
+  box-shadow: 0 20px 42px -6px rgba(0, 0, 0, 0.55), 0 0 24px var(--accent-glow);
+}
+
+.daily-insight-container.minimized .insight-body {
+  display: none;
+}
+
+.daily-insight-container.minimized {
+  padding: 8px 16px;
+  border-radius: 999px;
+  width: auto;
+}
+
+.insight-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.insight-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--accent);
+}
+
+.insight-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.insight-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--surface-border);
+  color: var(--ink-secondary);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.insight-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.insight-btn:active {
+  transform: scale(0.92);
+}
+
+.insight-body {
+  margin-top: 8px;
+  transition: opacity 0.3s ease;
+}
+
+.insight-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+
+.insight-author {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.2px;
+  display: block;
+  text-align: right;
+}
+
+.insight-quote.blooming {
+  animation: quote-bloom 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes quote-bloom {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Print Scrapbook Stylesheet */
+@media print {
+  body { overflow: visible !important; background: #ffffff !important; color: #111111 !important; }
+  header, .top-hud, .solace-dock, .floating-actions, #fx-canvas, .ambient-light-cone, .modal-overlay { display: none !important; }
+  .view-panel { display: none !important; }
+  #view-journey { display: block !important; opacity: 1 !important; position: static !important; }
+  .content-container { padding: 0 !important; max-width: 100% !important; }
+  .memory-row-card { break-inside: avoid; border: 1px solid #ddd !important; box-shadow: none !important; background: #fafafa !important; }
+}
+
 @media (max-width: 600px) {
   .bento-grid { grid-template-columns: 1fr; }
   .btn-floating.surprise-btn { padding: 10px 14px; font-size: 12.5px; left: 14px; }
@@ -1050,12 +1373,33 @@ textarea {
     <h1>Solace</h1>
   </div>
   <p class="tagline">A sanctuary for the moments that matter</p>
+
+  <!-- North Star Anchor Pill -->
+  <div class="north-star-bar" id="north-star-pill" style="display: none;" onclick="openNorthStarDetail()">
+    <span class="north-star-icon">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </svg>
+    </span>
+    <span class="north-star-label">Anchor Truth:</span>
+    <span class="north-star-title" id="north-star-text"></span>
+  </div>
+
+  <!-- On This Day Echo Banner -->
+  <div class="echo-banner" id="echo-banner"></div>
+
   <div class="room-bar" id="room-filters"></div>
 </header>
 
 <!-- Utility HUD -->
 <div class="top-hud">
-  <button class="hud-btn" id="sound-btn" title="Toggle Audio Chimes" aria-label="Toggle Sound">
+  <button class="hud-btn" id="breathe-btn" title="Somatic Box Breathing (Grounding Anchor)" aria-label="Breathe">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8"/>
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+    </svg>
+  </button>
+  <button class="hud-btn" id="sound-btn" title="Audio Chimes & Ambient Brown Noise" aria-label="Toggle Sound">
     <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
       <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
     </svg>
@@ -1074,12 +1418,61 @@ textarea {
       <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
     </svg>
   </button>
+  <button class="hud-btn" id="settings-btn" title="Data Backup & Sanctuary Settings" aria-label="Settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
 </div>
 
 <!-- Main Views -->
 <main>
   <!-- View 1: Floating Sky (Hero) -->
   <section class="view-panel active" id="view-sky">
+    <!-- Daily Insight Card (Quote of the Day) -->
+    <div class="daily-insight-container" id="daily-insight-card">
+      <div class="insight-inner">
+        <div class="insight-top">
+          <div class="insight-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.75-2-2-2H4c-1.25 0-2 .75-2 2v6c0 7 4 10 7 10"/>
+              <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.75-2-2-2h-4c-1.25 0-2 .75-2 2v6c0 7 4 10 7 10"/>
+            </svg>
+            <span>Insight of the Day</span>
+          </div>
+          <div class="insight-actions">
+            <button class="insight-btn" onclick="nextDailyQuote()" title="Another Inspiring Reflection" aria-label="Next Quote">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
+            <button class="insight-btn" onclick="saveQuoteAsMoment()" title="Save as a Moment to Sky" aria-label="Save Quote">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </button>
+            <button class="insight-btn" onclick="copyDailyQuote()" title="Copy Quote" aria-label="Copy Quote">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+            <button class="insight-btn" onclick="toggleQuoteCard()" id="insight-toggle-btn" title="Minimize / Expand" aria-label="Toggle Size">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="insight-body" id="insight-body">
+          <p class="insight-quote" id="daily-quote-text"></p>
+          <span class="insight-author" id="daily-quote-author"></span>
+        </div>
+      </div>
+    </div>
+
     <div id="stage"></div>
     <div class="empty-solace" id="empty-state">
       <div class="empty-graphic">
@@ -1280,21 +1673,41 @@ textarea {
       </button>
     </div>
     
-    <!-- 1. Inspiration Prompts (Top for effortless entry) -->
+    <!-- 1. Inspiration Prompts -->
     <div class="form-section">
       <span class="quick-prompts-label">Thought Starters</span>
       <div class="prompt-chips-group" id="modal-quick-prompts"></div>
     </div>
 
-    <!-- 2. Core Content -->
+    <!-- 2. Core Content with 1-Tap Dictation -->
     <div class="form-section">
       <label class="form-label" for="new-title">Moment Title</label>
-      <input type="text" id="new-title" placeholder="What brought a moment of light?" maxlength="65" style="margin: 0;">
+      <div class="input-with-action">
+        <input type="text" id="new-title" placeholder="What brought a moment of light?" maxlength="65" style="margin: 0;">
+        <button type="button" class="field-action-btn" id="mic-title-btn" onclick="toggleDictation('new-title', this)" title="Voice Dictation">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <div class="form-section" style="margin-bottom: 0;">
       <label class="form-label" for="new-text">Reflection</label>
-      <textarea id="new-text" placeholder="What happened? What made it memorable or comforting?" style="margin: 0;"></textarea>
+      <div class="input-with-action">
+        <textarea id="new-text" placeholder="What happened? What made it memorable or comforting?" style="margin: 0;"></textarea>
+        <button type="button" class="field-action-btn" id="mic-text-btn" onclick="toggleDictation('new-text', this)" title="Voice Dictation" style="top: 10px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <!-- 3. Organized Context & Metadata Box -->
@@ -1334,11 +1747,87 @@ textarea {
   </div>
 </div>
 
+<!-- Somatic Box Breathing Anchor Modal -->
+<div class="modal-overlay" id="breathe-modal">
+  <div class="modal-card" style="text-align: center; max-width: 420px;">
+    <div style="display: flex; justify-content: flex-end;">
+      <button class="hud-btn" onclick="closeBreatheModal()" style="width: 30px; height: 30px;" aria-label="Close">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent);">Somatic Grounding</span>
+    <h2 style="margin: 4px 0 16px;">Box Breathing Anchor</h2>
+    
+    <div class="breathing-circle-wrapper">
+      <div class="breathing-sphere" id="breathe-sphere">
+        <span id="breathe-guide-label">Inhale</span>
+        <span id="breathe-timer">4</span>
+      </div>
+    </div>
+    
+    <p id="breathe-instruction" style="color: var(--ink-secondary); font-size: 13.5px; margin: 16px 0 4px;">Breathe in slowly through your nose...</p>
+    <div style="font-size: 12px; color: var(--ink-muted); margin-bottom: 20px;">Cycle <span id="breathe-cycle">1</span> of 4</div>
+    
+    <div class="modal-actions" style="justify-content: center; gap: 10px;">
+      <button class="btn-secondary" onclick="toggleBreatheActive()" id="breathe-toggle-btn">Pause</button>
+      <button class="btn-primary" onclick="groundWithMemory()">Ground with a Memory</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings & Data Sovereignty Modal -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal-card" style="max-width: 450px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+      <div>
+        <h2>Sanctuary Settings</h2>
+        <p style="color: var(--ink-muted); font-size: 13px; margin-top: 2px;">Soundscape therapy and memory backups.</p>
+      </div>
+      <button class="hud-btn" onclick="closeSettingsModal()" style="width: 32px; height: 32px;" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <!-- Soundscape Choice -->
+    <div class="form-section">
+      <span class="form-label">Calming Soundscape</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="prompt-pill" id="sm-bell" onclick="setSoundscapeMode('bell')">Harmonic Bells</button>
+        <button class="prompt-pill" id="sm-brown" onclick="setSoundscapeMode('brown')">Brown Noise</button>
+        <button class="prompt-pill" id="sm-mute" onclick="setSoundscapeMode('mute')">Muted</button>
+      </div>
+    </div>
+
+    <!-- Data Sovereignty -->
+    <div class="form-section" style="margin-top: 18px;">
+      <span class="form-label">Data Sovereignty & Privacy</span>
+      <p style="font-size: 12.5px; color: var(--ink-muted); margin-bottom: 12px; line-height: 1.5;">
+        Your moments belong solely to you. Everything is stored locally on this machine without tracking.
+      </p>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn-secondary" onclick="exportSanctuaryBackup()" style="display: flex; align-items: center; gap: 6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export Backup (.json)
+        </button>
+        <label class="btn-secondary" style="display: flex; align-items: center; gap: 6px; cursor: pointer; margin: 0;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Restore Backup
+          <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importSanctuaryBackup(event)">
+        </label>
+        <button class="btn-secondary" onclick="window.print()" style="display: flex; align-items: center; gap: 6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print Scrapbook
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="solace-toast" id="toast"></div>
 
 <script>
 /* =========================================================================
-   SOLACE — REFINED CORE ARCHITECTURE
+   SOLACE — COMPREHENSIVE MENTAL WELLNESS ENGINE
    ========================================================================= */
 const $ = id => document.getElementById(id);
 const loadData = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch(e) { return def; } };
@@ -1379,13 +1868,65 @@ const AMBIENCE_MODES = [
   { id: "aurora", name: "Soft Aurora" }
 ];
 
+/* Curated Positive Daily Wisdom Archive (BrainyQuote, Goodreads, PassItOn, Forbes) */
+const DAILY_QUOTES = [
+  { text: "In the depths of winter, I finally learned that within me there lay an invincible summer.", author: "Albert Camus" },
+  { text: "Even the darkest night will end and the sun will rise.", author: "Victor Hugo" },
+  { text: "You don't have to control your thoughts; you just have to stop letting them control you.", author: "Dan Millman" },
+  { text: "Ring the bells that still can ring. Forget your perfect offering. There is a crack in everything; that’s how the light gets in.", author: "Leonard Cohen" },
+  { text: "Courage does not always roar. Sometimes courage is the quiet voice at the end of the day saying, 'I will try again tomorrow.'", author: "Mary Anne Radmacher" },
+  { text: "You are allowed to be both a masterpiece and a work in progress simultaneously.", author: "Sophia Bush" },
+  { text: "Almost everything will work again if you unplug it for a few minutes, including you.", author: "Anne Lamott" },
+  { text: "Give yourself credit for the days you made it through when you thought you couldn't.", author: "Insight of the Day" },
+  { text: "Hope is being able to see that there is light despite all of the darkness.", author: "Desmond Tutu" },
+  { text: "There are far, far better things ahead than any we leave behind.", author: "C.S. Lewis" },
+  { text: "Do not be dismayed by the brokenness of the world. All things break. And all things can be mended with intention.", author: "L.R. Knost" },
+  { text: "No rain, no flowers.", author: "Ancient Proverb" },
+  { text: "Breathe. Let go. And remind yourself that this very moment is the only one you know you have for sure.", author: "Oprah Winfrey" },
+  { text: "Nothing is permanent in this world, not even our troubles.", author: "Charlie Chaplin" },
+  { text: "You have been assigned this mountain to show others it can be moved.", author: "Mel Robbins" },
+  { text: "Your present circumstances don't determine where you can go; they merely determine where you start.", author: "Nido Qubein" },
+  { text: "The secret of getting ahead is getting started. The secret of getting started is breaking overwhelming tasks into small manageable ones.", author: "Mark Twain" },
+  { text: "Small steps in the right direction can turn out to be the biggest step of your life.", author: "Nauman Ali Khan" },
+  { text: "Peace comes from within. Do not seek it without.", author: "Buddha" },
+  { text: "You are not a drop in the ocean. You are the entire ocean in a drop.", author: "Rumi" },
+  { text: "What lies behind us and what lies before us are tiny matters compared to what lies within us.", author: "Ralph Waldo Emerson" },
+  { text: "You are enough just as you are.", author: "Meghan Markle" },
+  { text: "The soul should always stand ajar, ready to welcome the ecstatic experience.", author: "Emily Dickinson" },
+  { text: "Start where you are. Use what you have. Do what you can.", author: "Arthur Ashe" },
+  { text: "May your choices reflect your hopes, not your fears.", author: "Nelson Mandela" },
+  { text: "The greatest weapon against stress is our ability to choose one thought over another.", author: "William James" },
+  { text: "Let everything happen to you: beauty and terror. Just keep going. No feeling is final.", author: "Rainer Maria Rilke" },
+  { text: "There is something wonderfully bold and liberating about saying yes to your entire life.", author: "Tara Brach" },
+  { text: "You don't need a whole new life. You just need a few moments of peace within this one.", author: "Haemin Sunim" },
+  { text: "Every moment is a fresh beginning.", author: "T.S. Eliot" },
+  { text: "Tend to the quiet joys. The warm mug, the deep breath, the soft light across the floor.", author: "PassItOn" },
+  { text: "You were born to be real, not to be perfect.", author: "Ralph Marston" },
+  { text: "It is during our darkest moments that we must focus to see the light.", author: "Aristotle" },
+  { text: "Keep your face always toward the sunshine, and shadows will fall behind you.", author: "Walt Whitman" },
+  { text: "You are braver than you believe, stronger than you seem, and smarter than you think.", author: "A.A. Milne" },
+  { text: "Healing is not linear. Be gentle with your quiet days.", author: "Yung Pueblo" },
+  { text: "Sometimes the bravest thing you do in a day is breathe in, breathe out, and keep living.", author: "Matt Haig" },
+  { text: "Smile, breathe, and go slowly.", author: "Thich Nhat Hanh" },
+  { text: "There are years that ask questions and years that answer.", author: "Zora Neale Hurston" },
+  { text: "Light will guide you home, and ignite your bones.", author: "Coldplay" },
+  { text: "To be yourself in a world that is constantly trying to make you something else is the greatest accomplishment.", author: "Ralph Waldo Emerson" },
+  { text: "When you arise in the morning think of what a privilege it is to be alive, to think, to enjoy, to love.", author: "Marcus Aurelius" },
+  { text: "Don’t judge each day by the harvest you reap but by the seeds that you plant.", author: "Robert Louis Stevenson" },
+  { text: "Life is not about waiting for the storms to pass. It’s about learning how to dance in the rain.", author: "Vivian Greene" },
+  { text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein" }
+];
+
 let memories = loadData("glowjar", []);
 let jarSlips = loadData("solace_slips", []);
 let letters = loadData("solace_letters", []);
 let vaultPin = loadData("solace_pin", null);
 let ambienceMode = loadData("solace_ambience", "fireflies");
-let soundEnabled = loadData("solace_sound", true);
+let soundMode = loadData("solace_sound_mode", "bell"); // 'bell', 'brown', 'mute'
 let activeTheme = loadData("solace_theme", "dark");
+let northStarId = loadData("solace_north_star", null);
+let currentQuoteIndex = 0;
+let isQuoteCardMinimized = loadData("solace_quote_min", false);
 
 let currentRoom = "all";
 let currentView = "sky";
@@ -1396,15 +1937,21 @@ let galaxyStars = [];
 let mouse = { x: -999, y: -999 };
 
 /* =========================================================================
-   AUDIO ENGINE (Native Harmonic Bell Synthesizer)
+   AUDIO & AMBIENT BROWN NOISE SYNTHESIZER (Native Web Audio API)
    ========================================================================= */
 let audioCtx = null;
+let brownNoiseNode = null;
+let brownNoiseGain = null;
+
+function initAudioContext() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
 function playHarmonicChime(freq = 528) {
-  if (!soundEnabled) return;
+  if (soundMode === "mute") return;
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    
+    initAudioContext();
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -1413,7 +1960,7 @@ function playHarmonicChime(freq = 528) {
     osc.frequency.setValueAtTime(freq, now);
 
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.09, now + 0.04);
+    gain.gain.linearRampToValueAtTime(0.08, now + 0.04);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
 
     osc.connect(gain);
@@ -1426,23 +1973,458 @@ function playHarmonicChime(freq = 528) {
 
 const scaleNotes = [392, 440, 523.25, 587.33, 659.25, 783.99];
 function playRandomNote() {
-  const note = scaleNotes[Math.floor(Math.random() * scaleNotes.length)];
-  playHarmonicChime(note);
+  playHarmonicChime(scaleNotes[Math.floor(Math.random() * scaleNotes.length)]);
+}
+
+/* Procedural Brown Noise Generator (ADHD & Anxiety Soother) */
+function startBrownNoise() {
+  try {
+    initAudioContext();
+    if (brownNoiseNode) return;
+
+    const bufferSize = audioCtx.sampleRate * 2;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0.0;
+
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + (0.02 * white)) / 1.02;
+      lastOut = data[i];
+      data[i] *= 3.0; // Comfort gain
+    }
+
+    brownNoiseNode = audioCtx.createBufferSource();
+    brownNoiseNode.buffer = buffer;
+    brownNoiseNode.loop = true;
+
+    // Filter to soft gentle ocean rumble
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(360, audioCtx.currentTime);
+
+    brownNoiseGain = audioCtx.createGain();
+    brownNoiseGain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+
+    brownNoiseNode.connect(filter);
+    filter.connect(brownNoiseGain);
+    brownNoiseGain.connect(audioCtx.destination);
+
+    brownNoiseNode.start();
+  } catch(e) {}
+}
+
+function stopBrownNoise() {
+  if (brownNoiseNode) {
+    try {
+      brownNoiseNode.stop();
+      brownNoiseNode.disconnect();
+    } catch(e) {}
+    brownNoiseNode = null;
+  }
+}
+
+function setSoundscapeMode(mode) {
+  soundMode = mode;
+  saveData("solace_sound_mode", mode);
+  
+  if (mode === "brown") {
+    startBrownNoise();
+    showToast("Brown noise active: calming ambient hum");
+  } else {
+    stopBrownNoise();
+    if (mode === "bell") {
+      playHarmonicChime(528);
+      showToast("Harmonic bell chimes active");
+    } else {
+      showToast("Soundscape muted");
+    }
+  }
+  updateSoundUI();
 }
 
 function updateSoundUI() {
-  $("sound-icon-on").style.display = soundEnabled ? "block" : "none";
-  $("sound-icon-off").style.display = soundEnabled ? "none" : "block";
+  const isMuted = soundMode === "mute";
+  $("sound-icon-on").style.display = isMuted ? "none" : "block";
+  $("sound-icon-off").style.display = isMuted ? "block" : "none";
+
+  ["bell", "brown", "mute"].forEach(m => {
+    const el = $(`sm-${m}`);
+    if (el && el.classList) el.classList.toggle("active", soundMode === m);
+  });
 }
-updateSoundUI();
 
 $("sound-btn").onclick = () => {
-  soundEnabled = !soundEnabled;
-  saveData("solace_sound", soundEnabled);
-  updateSoundUI();
-  showToast(soundEnabled ? "Audio chimes active" : "Audio muted");
-  if (soundEnabled) playHarmonicChime(528);
+  // Quick cycle through sound modes
+  const modes = ["bell", "brown", "mute"];
+  const next = modes[(modes.indexOf(soundMode) + 1) % modes.length];
+  setSoundscapeMode(next);
 };
+updateSoundUI();
+if (soundMode === "brown") startBrownNoise();
+
+/* =========================================================================
+   DAILY INSIGHT (QUOTE OF THE DAY) ENGINE
+   ========================================================================= */
+function getDayOfYearIndex(date = new Date()) {
+  const start = new Date(date.getFullYear(), 0, 0);
+  const diff = date - start;
+  const oneDay = 1000 * 60 * 60 * 24;
+  const dayOfYear = Math.floor(diff / oneDay);
+  return (dayOfYear + (date.getFullYear() * 11)) % DAILY_QUOTES.length;
+}
+
+function renderDailyQuote(idx) {
+  currentQuoteIndex = ((idx % DAILY_QUOTES.length) + DAILY_QUOTES.length) % DAILY_QUOTES.length;
+  const q = DAILY_QUOTES[currentQuoteIndex];
+
+  const textEl = $("daily-quote-text");
+  const authorEl = $("daily-quote-author");
+
+  if (textEl && authorEl) {
+    textEl.classList.remove("blooming");
+    void textEl.offsetWidth;
+    textEl.textContent = `“${q.text}”`;
+    authorEl.textContent = `— ${q.author}`;
+    textEl.classList.add("blooming");
+  }
+
+  const card = $("daily-insight-card");
+  if (card) {
+    card.classList.toggle("minimized", isQuoteCardMinimized);
+    const btn = $("insight-toggle-btn");
+    if (btn) btn.innerHTML = isQuoteCardMinimized 
+      ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`
+      : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>`;
+  }
+}
+
+function nextDailyQuote() {
+  playHarmonicChime(587.33);
+  renderDailyQuote(currentQuoteIndex + 1);
+  showToast("Next reflection revealed ✨");
+}
+
+function toggleQuoteCard() {
+  isQuoteCardMinimized = !isQuoteCardMinimized;
+  saveData("solace_quote_min", isQuoteCardMinimized);
+  renderDailyQuote(currentQuoteIndex);
+}
+
+function copyDailyQuote() {
+  const q = DAILY_QUOTES[currentQuoteIndex];
+  const full = `“${q.text}” — ${q.author}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(full).then(() => {
+      showToast("Quote copied to clipboard");
+      playHarmonicChime(523.25);
+    }).catch(() => {
+      showToast("Quote text ready to share");
+    });
+  } else {
+    showToast("Quote text ready to share");
+  }
+}
+
+function saveQuoteAsMoment() {
+  const q = DAILY_QUOTES[currentQuoteIndex];
+  const newMoment = {
+    id: Date.now(),
+    title: `${q.author}: Reflection`,
+    text: `“${q.text}”\n\n— ${q.author}`,
+    color: "#e2b170",
+    date: new Date().toISOString(),
+    room: "mindfulness",
+    vault: false
+  };
+
+  memories.push(newMoment);
+  saveData("glowjar", memories);
+  buildStage();
+  updateStats();
+
+  triggerGlowBurst(window.innerWidth / 2, 200, "#e2b170");
+  playHarmonicChime(659.25);
+  showToast("Quote preserved as a glowing moment in your sky ✨");
+}
+
+/* =========================================================================
+   VOICE-TO-MOMENT (Native Web Speech Recognition)
+   ========================================================================= */
+let activeRecognition = null;
+let activeTargetId = null;
+
+function toggleDictation(targetInputId, btnEl) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showToast("Voice recognition is not supported in this browser.");
+    return;
+  }
+
+  if (activeRecognition) {
+    activeRecognition.stop();
+    activeRecognition = null;
+    document.querySelectorAll(".field-action-btn").forEach(b => b.classList.remove("listening"));
+    showToast("Dictation paused");
+    return;
+  }
+
+  try {
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    btnEl.classList.add("listening");
+    showToast("Listening... speak freely ✨");
+    playHarmonicChime(523);
+
+    recognition.onresult = (event) => {
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        transcript += event.results[i][0].transcript;
+      }
+      const target = $(targetInputId);
+      if (target) {
+        target.value = (target.value ? target.value + " " : "") + transcript;
+      }
+    };
+
+    recognition.onerror = () => {
+      btnEl.classList.remove("listening");
+      activeRecognition = null;
+    };
+
+    recognition.onend = () => {
+      btnEl.classList.remove("listening");
+      activeRecognition = null;
+    };
+
+    activeRecognition = recognition;
+    activeTargetId = targetInputId;
+    recognition.start();
+  } catch(e) {
+    showToast("Microphone access could not be initialized.");
+  }
+}
+
+/* =========================================================================
+   SOMATIC BOX BREATHING ANCHOR
+   ========================================================================= */
+let breatheInterval = null;
+let breathePhaseIndex = 0;
+let breatheSecondsRemaining = 4;
+let breatheCycleCount = 1;
+let isBreathePaused = false;
+
+const BREATHE_PHASES = [
+  { label: "Inhale", desc: "Breathe in gently through your nose...", action: "expand" },
+  { label: "Hold", desc: "Hold with stillness and quiet...", action: "hold" },
+  { label: "Exhale", desc: "Release slowly through your mouth...", action: "contract" },
+  { label: "Rest", desc: "Rest in the calm space between...", action: "rest" }
+];
+
+function openBreatheModal() {
+  breathePhaseIndex = 0;
+  breatheSecondsRemaining = 4;
+  breatheCycleCount = 1;
+  isBreathePaused = false;
+  $("breathe-toggle-btn").textContent = "Pause";
+  $("breathe-modal").classList.add("open");
+  runBreatheStep();
+  clearInterval(breatheInterval);
+  breatheInterval = setInterval(breatheTick, 1000);
+}
+
+function closeBreatheModal() {
+  clearInterval(breatheInterval);
+  $("breathe-modal").classList.remove("open");
+}
+
+$("breathe-btn").onclick = openBreatheModal;
+
+function toggleBreatheActive() {
+  isBreathePaused = !isBreathePaused;
+  $("breathe-toggle-btn").textContent = isBreathePaused ? "Resume" : "Pause";
+}
+
+function runBreatheStep() {
+  const phase = BREATHE_PHASES[breathePhaseIndex];
+  $("breathe-guide-label").textContent = phase.label;
+  $("breathe-instruction").textContent = phase.desc;
+  $("breathe-cycle").textContent = breatheCycleCount;
+
+  const sphere = $("breathe-sphere");
+  sphere.classList.remove("expand", "contract");
+  if (phase.action === "expand") {
+    sphere.classList.add("expand");
+    playHarmonicChime(392);
+  } else if (phase.action === "contract") {
+    sphere.classList.add("contract");
+    playHarmonicChime(329.63);
+  }
+}
+
+function breatheTick() {
+  if (isBreathePaused) return;
+
+  breatheSecondsRemaining--;
+  $("breathe-timer").textContent = Math.max(1, breatheSecondsRemaining);
+
+  if (breatheSecondsRemaining <= 0) {
+    breathePhaseIndex = (breathePhaseIndex + 1) % BREATHE_PHASES.length;
+    breatheSecondsRemaining = 4;
+    $("breathe-timer").textContent = "4";
+
+    if (breathePhaseIndex === 0) {
+      breatheCycleCount++;
+      if (breatheCycleCount > 4) {
+        clearInterval(breatheInterval);
+        showToast("Box breathing complete. Nervous system grounded ✨");
+        setTimeout(closeBreatheModal, 1500);
+        return;
+      }
+    }
+    runBreatheStep();
+  }
+}
+
+function groundWithMemory() {
+  closeBreatheModal();
+  triggerSurprise();
+}
+
+/* =========================================================================
+   NORTH STAR & ECHOES (ON THIS DAY)
+   ========================================================================= */
+function updateNorthStarUI() {
+  const pill = $("north-star-pill");
+  const star = memories.find(m => m.id === northStarId || m.isNorthStar);
+
+  if (star) {
+    northStarId = star.id;
+    saveData("solace_north_star", northStarId);
+    $("north-star-text").textContent = star.title;
+    pill.style.display = "flex";
+  } else {
+    pill.style.display = "none";
+  }
+}
+
+function openNorthStarDetail() {
+  const star = memories.find(m => m.id === northStarId);
+  if (star) showMemoryDetail(star);
+}
+
+function toggleNorthStar(id) {
+  if (northStarId === id) {
+    northStarId = null;
+    memories.forEach(m => { if (m.id === id) m.isNorthStar = false; });
+    showToast("North Star anchor cleared");
+  } else {
+    northStarId = id;
+    memories.forEach(m => { m.isNorthStar = (m.id === id); });
+    showToast("Designated as your North Star anchor ⭐");
+    playHarmonicChime(659.25);
+  }
+  saveData("glowjar", memories);
+  saveData("solace_north_star", northStarId);
+  updateNorthStarUI();
+  buildStage();
+}
+
+function checkEchoes() {
+  const now = new Date();
+  const currentMonth = now.getMonth();
+  const currentDate = now.getDate();
+  const currentYear = now.getFullYear();
+
+  const echo = memories.find(m => {
+    const d = new Date(m.date);
+    return !m.vault && d.getMonth() === currentMonth && d.getDate() === currentDate && d.getFullYear() < currentYear;
+  });
+
+  const banner = $("echo-banner");
+  if (echo) {
+    const yearsAgo = currentYear - new Date(echo.date).getFullYear();
+    banner.innerHTML = `
+      <div style="display:flex; align-items:center; gap:8px;" onclick="showMemoryDetail(${JSON.stringify(echo).replace(/"/g, '&quot;')})">
+        <span class="echo-tag">Echo · ${yearsAgo} yr ago</span>
+        <span class="echo-title">${esc(echo.title)}</span>
+      </div>
+      <button class="echo-close" onclick="event.stopPropagation(); $('echo-banner').style.display='none';">×</button>
+    `;
+    banner.style.display = "flex";
+  } else {
+    banner.style.display = "none";
+  }
+}
+
+/* =========================================================================
+   SANCTUARY SETTINGS & DATA BACKUP
+   ========================================================================= */
+function openSettingsModal() {
+  updateSoundUI();
+  $("settings-modal").classList.add("open");
+}
+
+function closeSettingsModal() {
+  $("settings-modal").classList.remove("open");
+}
+
+$("settings-btn").onclick = openSettingsModal;
+
+function exportSanctuaryBackup() {
+  const backup = {
+    version: "1.0",
+    exportedAt: new Date().toISOString(),
+    memories: loadData("glowjar", []),
+    slips: loadData("solace_slips", []),
+    letters: loadData("solace_letters", []),
+    northStarId: northStarId
+  };
+
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `solace-sanctuary-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Sanctuary backup exported safely (.json) 📦");
+}
+
+function importSanctuaryBackup(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (Array.isArray(data.memories)) saveData("glowjar", data.memories);
+      if (Array.isArray(data.slips)) saveData("solace_slips", data.slips);
+      if (Array.isArray(data.letters)) saveData("solace_letters", data.letters);
+      if (data.northStarId) saveData("solace_north_star", data.northStarId);
+
+      memories = loadData("glowjar", []);
+      jarSlips = loadData("solace_slips", []);
+      letters = loadData("solace_letters", []);
+      northStarId = loadData("solace_north_star", null);
+
+      buildStage();
+      updateStats();
+      updateNorthStarUI();
+      checkEchoes();
+      closeSettingsModal();
+      showToast("Sanctuary restored successfully ✨");
+      playHarmonicChime(659.25);
+    } catch(err) {
+      showToast("Could not parse valid sanctuary backup file.");
+    }
+  };
+  reader.readAsText(file);
+}
 
 /* =========================================================================
    THEME & LIVING ATMOSPHERE
@@ -1571,9 +2553,10 @@ function buildStage() {
   const W = window.innerWidth, H = window.innerHeight;
 
   visible.forEach(m => {
+    const isNS = (m.id === northStarId || m.isNorthStar);
     const size = Math.min(125, Math.max(90, 90 + (m.text || "").length / 6));
     const el = document.createElement("button");
-    el.className = "memory-orb";
+    el.className = `memory-orb ${isNS ? "is-north-star" : ""}`;
     
     const palette = PALETTES.find(p => p.hex === m.color) || PALETTES[0];
     el.style.setProperty("--orb-color", m.color);
@@ -1584,7 +2567,7 @@ function buildStage() {
 
     el.innerHTML = `
       <div class="orb-inner">
-        <div class="orb-category">${esc(getCategoryLabel(m.room))}</div>
+        <div class="orb-category">${isNS ? "⭐ NORTH STAR" : esc(getCategoryLabel(m.room))}</div>
         <div class="orb-title">${esc(m.title)}</div>
         <div class="orb-date">${fmtShort(m.date)}</div>
       </div>
@@ -1603,7 +2586,7 @@ function buildStage() {
       m,
       size,
       x: Math.random() * Math.max(10, W - size - 40) + 20,
-      y: Math.random() * Math.max(10, H - size - 320) + 140,
+      y: Math.random() * Math.max(10, H - size - 360) + 225,
       vx: (Math.random() - 0.5) * 0.45,
       vy: (Math.random() - 0.5) * 0.45,
       phase: Math.random() * Math.PI * 2
@@ -1612,6 +2595,7 @@ function buildStage() {
 
   $("empty-state").style.display = visible.length === 0 ? "flex" : "none";
   updateStats();
+  updateNorthStarUI();
 }
 
 function updateOrbsPhysics(time) {
@@ -2082,14 +3066,20 @@ function triggerSurprise() {
 }
 
 /* =========================================================================
-   DETAIL MODAL
+   DETAIL MODAL WITH NORTH STAR TOGGLE
    ========================================================================= */
 function showMemoryDetail(m) {
+  const isNS = (m.id === northStarId || m.isNorthStar);
+
   showCustomModal(`
-    <div style="margin-bottom: 6px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
       <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent);">
         ${getCategoryLabel(m.room)} ${m.vault ? "· Confidential" : ""}
       </span>
+      <button class="prompt-pill ${isNS ? 'active' : ''}" onclick="toggleNorthStar(${m.id}); closeDetailModal();" style="display:flex; align-items:center; gap:4px;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="${isNS ? 'currentColor' : 'none'}" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        ${isNS ? 'North Star' : 'Set as North Star'}
+      </button>
     </div>
     <h2 style="font-size: 23px; margin-bottom: 4px;">${esc(m.title)}</h2>
     <div style="font-size: 12.5px; color: var(--ink-muted); margin-bottom: 16px;">${fmtDate(m.date)}</div>
@@ -2108,6 +3098,11 @@ function showMemoryDetail(m) {
       return;
     }
     memories = memories.filter(x => x.id !== m.id);
+    if (northStarId === m.id) {
+      northStarId = null;
+      saveData("solace_north_star", null);
+      updateNorthStarUI();
+    }
     saveData("glowjar", memories);
     closeDetailModal();
     buildStage();
@@ -2173,6 +3168,11 @@ function openAddModal() {
 }
 
 function closeAddModal() {
+  if (activeRecognition) {
+    try { activeRecognition.stop(); } catch(e) {}
+    activeRecognition = null;
+  }
+  document.querySelectorAll(".field-action-btn").forEach(b => b.classList.remove("listening"));
   $("add-modal").classList.remove("open");
 }
 
@@ -2204,6 +3204,7 @@ function saveNewMoment() {
   closeAddModal();
   buildStage();
   updateStats();
+  checkEchoes();
 
   triggerGlowBurst(window.innerWidth / 2, window.innerHeight / 2, selectedColor);
   playHarmonicChime(659.25);
@@ -2312,6 +3313,9 @@ function mainLoop(time) {
 renderRoomFilters();
 buildStage();
 updateStats();
+updateNorthStarUI();
+checkEchoes();
+renderDailyQuote(getDayOfYearIndex());
 requestAnimationFrame(mainLoop);
 </script>
 </body>
