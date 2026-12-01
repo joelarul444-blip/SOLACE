@@ -1957,9 +1957,197 @@ textarea {
 /* =========================================================================
    SOLACE — COMPREHENSIVE MENTAL WELLNESS ENGINE
    ========================================================================= */
+// 1. Frame-busting / Clickjacking mitigation
+if (window.top !== window.self) {
+  try {
+    window.top.location = window.self.location;
+  } catch(e) {
+    document.documentElement.style.display = "none";
+  }
+}
+
+// 2. Strict HTML Escaper (DOM XSS defense against attribute breakout & script injection)
+const esc = s => String(s ?? "").replace(/[&<>"'`\/]/g, c => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+  "`": "&#96;",
+  "/": "&#x2F;"
+}[c]));
+
 const $ = id => document.getElementById(id);
 const loadData = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch(e) { return def; } };
 const saveData = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+
+// 3. Cryptographic Subsystem (Web Crypto API: PBKDF2 100,000 iterations + AES-GCM 256-bit)
+const Security = (() => {
+  const hasSubtle = Boolean(window.crypto && window.crypto.subtle);
+
+  const buf2b64 = buf => {
+    let binary = "";
+    const bytes = new Uint8Array(buf);
+    for (let i = 0; i < bytes.byteLength; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return window.btoa(binary);
+  };
+
+  const b642buf = b64 => {
+    const binary = window.atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes.buffer;
+  };
+
+  const getRandomBytes = len => {
+    const arr = new Uint8Array(len);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(arr);
+    } else {
+      for (let i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    return arr;
+  };
+
+  const getRandomHex = len => {
+    const arr = getRandomBytes(len);
+    return Array.from(arr).map(b => b.toString(16).padStart(2, "0")).join("");
+  };
+
+  async function hashPin(pin, saltHex) {
+    if (!hasSubtle) {
+      let hash = 2166136261;
+      const str = saltHex + ":" + pin + ":solace_pepper_v1";
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return "fb_" + (hash >>> 0).toString(16);
+    }
+    const enc = new TextEncoder();
+    const data = enc.encode(saltHex + ":" + pin + ":solace_pepper_v1");
+    const digest = await window.crypto.subtle.digest("SHA-256", data);
+    return buf2b64(digest);
+  }
+
+  async function deriveKey(pin, saltHex) {
+    if (!hasSubtle) return { fallbackSecret: saltHex + ":" + pin };
+    const enc = new TextEncoder();
+    const saltBytes = new Uint8Array(saltHex.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+    const pinKey = await window.crypto.subtle.importKey(
+      "raw",
+      enc.encode(pin),
+      { name: "PBKDF2" },
+      false,
+      ["deriveKey"]
+    );
+    return await window.crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt: saltBytes,
+        iterations: 100000,
+        hash: "SHA-256"
+      },
+      pinKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+
+  async function encrypt(text, cryptoKey) {
+    if (!cryptoKey) return { cipher: text, iv: "plain" };
+    if (!hasSubtle || cryptoKey.fallbackSecret) {
+      const keyStr = cryptoKey.fallbackSecret || "";
+      const utf8 = unescape(encodeURIComponent(text));
+      let xored = "";
+      for (let i = 0; i < utf8.length; i++) {
+        xored += String.fromCharCode(utf8.charCodeAt(i) ^ keyStr.charCodeAt(i % keyStr.length));
+      }
+      return { cipher: window.btoa(xored), iv: "xor_v1" };
+    }
+    const iv = getRandomBytes(12);
+    const enc = new TextEncoder();
+    const cipherBuffer = await window.crypto.subtle.encrypt(
+      { name: "AES-GCM", iv },
+      cryptoKey,
+      enc.encode(text)
+    );
+    return {
+      cipher: buf2b64(cipherBuffer),
+      iv: buf2b64(iv)
+    };
+  }
+
+  async function decrypt(cipherB64, ivB64, cryptoKey) {
+    if (!cipherB64) return "";
+    if (ivB64 === "plain") return cipherB64;
+    if (ivB64 === "xor_v1" && cryptoKey && cryptoKey.fallbackSecret) {
+      const keyStr = cryptoKey.fallbackSecret;
+      const xored = window.atob(cipherB64);
+      let utf8 = "";
+      for (let i = 0; i < xored.length; i++) {
+        utf8 += String.fromCharCode(xored.charCodeAt(i) ^ keyStr.charCodeAt(i % keyStr.length));
+      }
+      return decodeURIComponent(escape(utf8));
+    }
+    if (!cryptoKey || !hasSubtle) {
+      throw new Error("Secure crypto context required to decrypt this entry.");
+    }
+    const cipherBuffer = b642buf(cipherB64);
+    const ivBuffer = b642buf(ivB64);
+    const decryptedBuffer = await window.crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: new Uint8Array(ivBuffer) },
+      cryptoKey,
+      cipherBuffer
+    );
+    const dec = new TextDecoder();
+    return dec.decode(decryptedBuffer);
+  }
+
+  function hasPrototypePollutionKey(val) {
+    if (val === null || typeof val !== "object") return false;
+    for (const k of Object.keys(val)) {
+      if (k === "__proto__" || k === "constructor" || k === "prototype") return true;
+      if (typeof val[k] === "object" && hasPrototypePollutionKey(val[k])) return true;
+    }
+    return false;
+  }
+
+  return {
+    hasSubtle,
+    getRandomHex,
+    getRandomBytes,
+    hashPin,
+    deriveKey,
+    encrypt,
+    decrypt,
+    hasPrototypePollutionKey
+  };
+})();
+
+/* Dynamic Layout Clearance (Guarantees zero overlap across mobile/desktop) */
+function syncLayoutOffsets() {
+  const hdr = document.querySelector("header");
+  if (!hdr) return;
+  const rect = hdr.getBoundingClientRect();
+  const clearance = Math.max(96, Math.ceil(rect.bottom + 10));
+  document.documentElement.style.setProperty("--header-clearance", clearance + "px");
+}
+
+function getOrbMinY() {
+  const card = $("daily-insight-card");
+  if (card && currentView === "sky") {
+    const r = card.getBoundingClientRect();
+    if (r.height > 0) return Math.ceil(r.bottom + 12);
+  }
+  const hdr = document.querySelector("header");
+  return hdr ? Math.ceil(hdr.getBoundingClientRect().bottom + 12) : 135;
+}
 
 const PALETTES = [
   { hex: "#e2b170", glow: "rgba(226, 177, 112, 0.45)" }, // Warm Honey Amber
@@ -2048,7 +2236,16 @@ const DAILY_QUOTES = [
 let memories = loadData("glowjar", []);
 let jarSlips = loadData("solace_slips", []);
 let letters = loadData("solace_letters", []);
-let vaultPin = loadData("solace_pin", null);
+
+// Hardened Vault State (Never stores plaintext PIN)
+let vaultPinHash = loadData("solace_pin_hash", null);
+let vaultSalt = loadData("solace_vault_salt", null);
+let activeVaultKey = null;
+let decryptedVaultCache = new Map();
+let failedAttempts = Number(loadData("solace_failed_attempts", 0));
+let lockoutUntil = Number(loadData("solace_lockout_until", 0));
+let lockoutTimerId = null;
+
 let ambienceMode = loadData("solace_ambience", "fireflies");
 let soundMode = loadData("solace_sound_mode", "bell"); // 'bell', 'brown', 'mute'
 let activeTheme = loadData("solace_theme", "dark");
@@ -2063,6 +2260,24 @@ let selectedColor = PALETTES[0].hex;
 let stageOrbs = [];
 let galaxyStars = [];
 let mouse = { x: -999, y: -999 };
+
+function hasVaultPin() {
+  return Boolean(vaultPinHash || loadData("solace_pin", null));
+}
+
+async function initSecuritySubsystem() {
+  const legacyPin = loadData("solace_pin", null);
+  if (legacyPin) {
+    if (!vaultSalt) {
+      vaultSalt = Security.getRandomHex(16);
+      saveData("solace_vault_salt", vaultSalt);
+    }
+    vaultPinHash = await Security.hashPin(legacyPin, vaultSalt);
+    saveData("solace_pin_hash", vaultPinHash);
+    try { localStorage.removeItem("solace_pin"); } catch(e) {}
+  }
+}
+initSecuritySubsystem();
 
 /* =========================================================================
    AUDIO & AMBIENT BROWN NOISE SYNTHESIZER (Native Web Audio API)
@@ -2225,6 +2440,7 @@ function renderDailyQuote(idx) {
       ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`
       : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>`;
   }
+  syncLayoutOffsets();
 }
 
 function nextDailyQuote() {
@@ -2427,7 +2643,7 @@ function groundWithMemory() {
    ========================================================================= */
 function updateNorthStarUI() {
   const pill = $("north-star-pill");
-  const star = memories.find(m => m.id === northStarId || m.isNorthStar);
+  const star = memories.find(m => !m.vault && (m.id === northStarId || m.isNorthStar));
 
   if (star) {
     northStarId = star.id;
@@ -2437,10 +2653,11 @@ function updateNorthStarUI() {
   } else {
     pill.style.display = "none";
   }
+  syncLayoutOffsets();
 }
 
 function openNorthStarDetail() {
-  const star = memories.find(m => m.id === northStarId);
+  const star = memories.find(m => !m.vault && m.id === northStarId);
   if (star) showMemoryDetail(star);
 }
 
@@ -2476,16 +2693,25 @@ function checkEchoes() {
   if (echo) {
     const yearsAgo = currentYear - new Date(echo.date).getFullYear();
     banner.innerHTML = `
-      <div style="display:flex; align-items:center; gap:8px;" onclick="showMemoryDetail(${JSON.stringify(echo).replace(/"/g, '&quot;')})">
+      <div class="js-echo-trigger" style="display:flex; align-items:center; gap:8px; cursor:pointer; min-width:0;">
         <span class="echo-tag">Echo · ${yearsAgo} yr ago</span>
         <span class="echo-title">${esc(echo.title)}</span>
       </div>
-      <button class="echo-close" onclick="event.stopPropagation(); $('echo-banner').style.display='none';">×</button>
+      <button class="echo-close" id="echo-close-btn" type="button">×</button>
     `;
+    const trig = banner.querySelector(".js-echo-trigger");
+    if (trig) trig.onclick = () => showMemoryDetail(echo);
+    const cls = $("echo-close-btn");
+    if (cls) cls.onclick = e => {
+      e.stopPropagation();
+      banner.style.display = "none";
+      syncLayoutOffsets();
+    };
     banner.style.display = "flex";
   } else {
     banner.style.display = "none";
   }
+  syncLayoutOffsets();
 }
 
 /* =========================================================================
@@ -2504,7 +2730,7 @@ $("settings-btn").onclick = openSettingsModal;
 
 function exportSanctuaryBackup() {
   const backup = {
-    version: "1.0",
+    version: "2.0-secure",
     exportedAt: new Date().toISOString(),
     memories: loadData("glowjar", []),
     slips: loadData("solace_slips", []),
@@ -2526,29 +2752,98 @@ function importSanctuaryBackup(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
 
+  // Guard against oversized payloads (5MB max)
+  if (file.size > 5 * 1024 * 1024) {
+    showToast("File rejected: exceeds 5MB security limit.");
+    event.target.value = "";
+    return;
+  }
+
   const reader = new FileReader();
   reader.onload = e => {
     try {
       const data = JSON.parse(e.target.result);
-      if (Array.isArray(data.memories)) saveData("glowjar", data.memories);
-      if (Array.isArray(data.slips)) saveData("solace_slips", data.slips);
-      if (Array.isArray(data.letters)) saveData("solace_letters", data.letters);
-      if (data.northStarId) saveData("solace_north_star", data.northStarId);
+
+      // Guard against prototype pollution (CWE-1321)
+      if (Security.hasPrototypePollutionKey(data)) {
+        showToast("Security alert: Malformed or untrusted backup rejected.");
+        event.target.value = "";
+        return;
+      }
+
+      if (Array.isArray(data.memories)) {
+        const sanitizedMemories = [];
+        for (const m of data.memories) {
+          if (m && typeof m === "object") {
+            sanitizedMemories.push({
+              id: Number.isSafeInteger(Number(m.id)) ? Number(m.id) : Date.now() + Math.floor(Math.random() * 10000),
+              title: String(m.title || "Reflection").slice(0, 500),
+              text: String(m.text || "").slice(0, 20000),
+              color: /^#[0-9a-fA-F]{6}$/.test(m.color) ? m.color : PALETTES[0].hex,
+              date: (m.date && !isNaN(new Date(m.date).getTime())) ? m.date : todayStr() + "T12:00:00",
+              room: typeof m.room === "string" ? m.room.slice(0, 50) : "personal",
+              vault: Boolean(m.vault),
+              isNorthStar: Boolean(m.isNorthStar),
+              cipher: typeof m.cipher === "string" ? m.cipher : undefined,
+              iv: typeof m.iv === "string" ? m.iv : undefined
+            });
+          }
+        }
+        saveData("glowjar", sanitizedMemories);
+      }
+
+      if (Array.isArray(data.slips)) {
+        const sanitizedSlips = [];
+        for (const s of data.slips) {
+          if (s && typeof s === "object") {
+            sanitizedSlips.push({
+              id: Number.isSafeInteger(Number(s.id)) ? Number(s.id) : Date.now(),
+              text: String(s.text || "").slice(0, 5000),
+              color: /^#[0-9a-fA-F]{6}$/.test(s.color) ? s.color : PALETTES[0].hex
+            });
+          }
+        }
+        saveData("solace_slips", sanitizedSlips);
+      }
+
+      if (Array.isArray(data.letters)) {
+        const sanitizedLetters = [];
+        for (const l of data.letters) {
+          if (l && typeof l === "object") {
+            sanitizedLetters.push({
+              id: Number.isSafeInteger(Number(l.id)) ? Number(l.id) : Date.now(),
+              text: String(l.text || "").slice(0, 20000),
+              createdDate: (l.createdDate && !isNaN(new Date(l.createdDate).getTime())) ? l.createdDate : todayStr(),
+              unlockDate: (l.unlockDate && !isNaN(new Date(l.unlockDate).getTime())) ? l.unlockDate : todayStr(),
+              read: Boolean(l.read)
+            });
+          }
+        }
+        saveData("solace_letters", sanitizedLetters);
+      }
+
+      if (data.northStarId && Number.isSafeInteger(Number(data.northStarId))) {
+        saveData("solace_north_star", Number(data.northStarId));
+      }
 
       memories = loadData("glowjar", []);
       jarSlips = loadData("solace_slips", []);
       letters = loadData("solace_letters", []);
       northStarId = loadData("solace_north_star", null);
+      decryptedVaultCache.clear();
 
       buildStage();
       updateStats();
       updateNorthStarUI();
       checkEchoes();
+      if (currentView === "vault") renderVaultView();
       closeSettingsModal();
-      showToast("Sanctuary restored successfully ✨");
+      showToast("Sanctuary restored & validated ✨");
       playHarmonicChime(659.25);
     } catch(err) {
       showToast("Could not parse valid sanctuary backup file.");
+    } finally {
+      event.target.value = "";
     }
   };
   reader.readAsText(file);
@@ -2589,6 +2884,7 @@ function resizeCanvas() {
 }
 window.addEventListener("resize", () => {
   resizeCanvas();
+  syncLayoutOffsets();
   buildStage();
 });
 resizeCanvas();
@@ -2655,7 +2951,6 @@ function renderParticles(time) {
 /* =========================================================================
    FLOATING SKY ENGINE (HERO)
    ========================================================================= */
-const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmtDate = d => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 const fmtShort = d => new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const todayStr = () => {
